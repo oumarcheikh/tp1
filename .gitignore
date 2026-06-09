@@ -40,3 +40,4 @@ build/
 run.log
 run.err
 *.log
+.claude/
