@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: TP1
+  profiles:
+    # Profil actif par défaut : dev (H2 en mémoire).
+    # En production, surcharger via variable d'environnement :
+    #   SPRING_PROFILES_ACTIVE=prod
+    default: dev
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Liste des produits')}"></head>
+<body>
+<div class="container">
+
+    <div class="toolbar">
+        <h1>Produits</h1>
+        <a class="btn btn-primary" th:href="@{/products/new}">+ Nouveau produit</a>
+    </div>
+
+    <!-- Message flash après création / modification / suppression -->
+    <div class="alert" th:if="${message}" th:text="${message}"></div>
+
+    <!-- Cas liste vide -->
+    <div class="empty" th:if="${#lists.isEmpty(products)}">
+        Aucun produit pour le moment.
+    </div>
+
+    <table th:unless="${#lists.isEmpty(products)}">
+        <thead>
+        <tr>
+            <th>#</th>
+            <th>Nom</th>
+            <th>Prix (€)</th>
+            <th>Description</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="product : ${products}">
+            <td th:text="${product.id}">1</td>
+            <td th:text="${product.name}">Nom</td>
+            <td th:text="${#numbers.formatDecimal(product.price, 1, 2)}">0.00</td>
+            <td th:text="${product.description}">Description</td>
+            <td>
+                <div class="actions">
+                    <a class="btn btn-secondary" th:href="@{/products/{id}/edit(id=${product.id})}">Modifier</a>
+                    <!-- Suppression en POST (action qui modifie l'état => jamais un simple lien GET) -->
+                    <form class="inline" method="post"
+                          th:action="@{/products/{id}/delete(id=${product.id})}"
+                          onsubmit="return confirm('Supprimer ce produit ?');">
+                        <button type="submit" class="btn btn-danger">Supprimer</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+</div>
+</body>
+</html>

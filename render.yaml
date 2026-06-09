@@ -1,0 +1,30 @@
+# Configuration Render — déploiement automatique depuis la branche main.
+# Documentation : https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: tp1-spring-boot
+    runtime: docker
+    # Render construit l'image depuis le Dockerfile à la racine du projet.
+    dockerfilePath: ./Dockerfile
+    # Branche déclenchant le déploiement automatique.
+    branch: main
+    # Port sur lequel Spring Boot écoute (doit correspondre au EXPOSE du Dockerfile).
+    port: 8080
+    envVars:
+      # Active le profil Spring Boot prod (MySQL).
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      # Les trois variables ci-dessous sont à renseigner dans le dashboard Render
+      # (section Environment) pour ne pas exposer les credentials dans le code.
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+
+databases:
+  - name: tp1-mysql
+    databaseName: tp1_db
+    user: tp1_user
