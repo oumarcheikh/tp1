@@ -17,6 +17,7 @@ public class Product {
     private String name;
     private BigDecimal price;
     private String description;
+    private Integer stock;
 
     public Product() {
     }
@@ -26,6 +27,14 @@ public class Product {
         this.name = name;
         this.price = price;
         this.description = description;
+    }
+
+    public Product(Long id, String name, BigDecimal price, String description, Integer stock) {
+        this.id = id;
+        this.name = name;
+        this.price = price;
+        this.description = description;
+        this.stock = stock;
     }
 
     public Long getId() { return id; }
@@ -39,4 +48,7 @@ public class Product {
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+
+    public Integer getStock() { return stock; }
+    public void setStock(Integer stock) { this.stock = stock; }
 }

@@ -4,20 +4,11 @@ import java.math.BigDecimal;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/**
- * Données reçues du client pour créer ou modifier un produit.
- *
- * <p>Bonne pratique : on n'expose jamais l'entité JPA directement dans l'API.
- * Un DTO d'entrée découple le contrat de l'API du modèle de persistance et
- * centralise les règles de validation (Jakarta Bean Validation).</p>
- *
- * <p>On utilise un {@code record} (Java 16+) : immuable, concis et parfaitement
- * adapté au transport de données.</p>
- */
 @Schema(description = "Données de création / modification d'un produit")
 public record ProductRequest(
 
@@ -33,6 +24,10 @@ public record ProductRequest(
 
         @Schema(description = "Description du produit", example = "Clavier mécanique switches rouges")
         @Size(max = 500, message = "La description ne peut pas dépasser 500 caractères")
-        String description
+        String description,
+
+        @Schema(description = "Quantité en stock", example = "10")
+        @Min(value = 0, message = "Le stock ne peut pas être négatif")
+        Integer stock
 ) {
 }

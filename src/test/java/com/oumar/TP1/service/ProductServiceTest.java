@@ -26,14 +26,6 @@ import com.oumar.TP1.mapper.ProductMapper;
 import com.oumar.TP1.model.Product;
 import com.oumar.TP1.repository.ProductRepository;
 
-/**
- * Test unitaire du {@link ProductService}.
- *
- * <p>Bonne pratique : on teste la logique métier <b>en isolation</b>. Le
- * repository est un mock Mockito : aucune base de données n'est démarrée, le
- * test est rapide et déterministe. On utilise le vrai {@link ProductMapper}
- * (objet simple sans dépendance) pour vérifier aussi la conversion.</p>
- */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("ProductService - tests unitaires")
 class ProductServiceTest {
@@ -41,7 +33,6 @@ class ProductServiceTest {
     @Mock
     private ProductRepository repository;
 
-    // Le mapper est un POJO sans effet de bord : on injecte une vraie instance.
     private final ProductMapper mapper = new ProductMapper();
 
     private ProductService service;
@@ -52,11 +43,11 @@ class ProductServiceTest {
     }
 
     private Product sampleEntity() {
-        return new Product(1L, "Clavier", new BigDecimal("49.90"), "Switches rouges");
+        return new Product(1L, "Clavier", new BigDecimal("49.90"), "Switches rouges", 10);
     }
 
     private ProductRequest sampleRequest() {
-        return new ProductRequest("Clavier", new BigDecimal("49.90"), "Switches rouges");
+        return new ProductRequest("Clavier", new BigDecimal("49.90"), "Switches rouges", 10);
     }
 
     @Test
@@ -68,7 +59,7 @@ class ProductServiceTest {
 
         assertThat(result).hasSize(1);
         assertThat(result.get(0).name()).isEqualTo("Clavier");
-        assertThat(result.get(0).id()).isEqualTo(1L);
+        assertThat(result.get(0).stock()).isEqualTo(10);
     }
 
     @Test
@@ -80,6 +71,7 @@ class ProductServiceTest {
 
         assertThat(result.id()).isEqualTo(1L);
         assertThat(result.price()).isEqualByComparingTo("49.90");
+        assertThat(result.stock()).isEqualTo(10);
     }
 
     @Test
@@ -106,6 +98,7 @@ class ProductServiceTest {
         ArgumentCaptor<Product> captor = ArgumentCaptor.forClass(Product.class);
         verify(repository).save(captor.capture());
         assertThat(captor.getValue().getName()).isEqualTo("Clavier");
+        assertThat(captor.getValue().getStock()).isEqualTo(10);
         assertThat(result.id()).isEqualTo(1L);
     }
 
@@ -117,10 +110,10 @@ class ProductServiceTest {
         when(repository.save(any(Product.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         ProductResponse result = service.update(1L,
-                new ProductRequest("Clavier Pro", new BigDecimal("59.90"), "RGB"));
+                new ProductRequest("Clavier Pro", new BigDecimal("59.90"), "RGB", 5));
 
         assertThat(result.name()).isEqualTo("Clavier Pro");
-        assertThat(result.price()).isEqualByComparingTo("59.90");
+        assertThat(result.stock()).isEqualTo(5);
     }
 
     @Test

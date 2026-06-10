@@ -4,13 +4,6 @@ import java.math.BigDecimal;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-/**
- * Données renvoyées au client pour représenter un produit.
- *
- * <p>Bonne pratique : un DTO de sortie permet de choisir précisément les
- * champs exposés (ici on expose l'id, contrairement au DTO d'entrée) sans
- * fuiter la structure interne de l'entité.</p>
- */
 @Schema(description = "Représentation d'un produit renvoyée par l'API")
 public record ProductResponse(
 
@@ -24,6 +17,9 @@ public record ProductResponse(
         BigDecimal price,
 
         @Schema(description = "Description du produit", example = "Clavier mécanique switches rouges")
-        String description
+        String description,
+
+        @Schema(description = "Quantité en stock", example = "10")
+        Integer stock
 ) {
 }

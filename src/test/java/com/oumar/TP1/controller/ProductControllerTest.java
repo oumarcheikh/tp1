@@ -28,13 +28,6 @@ import com.oumar.TP1.dto.ProductResponse;
 import com.oumar.TP1.security.SecurityConfig;
 import com.oumar.TP1.service.ProductService;
 
-/**
- * Test de la couche web Thymeleaf ({@link ProductController}).
- *
- * <p>On vérifie les noms de vues, le contenu du modèle, le réaffichage du
- * formulaire en cas d'erreur de validation et les redirections (POST-Redirect-GET).
- * Le service est mocké : la vue est testée sans logique métier ni base.</p>
- */
 @WebMvcTest(ProductController.class)
 @Import(SecurityConfig.class)
 @DisplayName("ProductController - tests UI (Thymeleaf)")
@@ -47,7 +40,7 @@ class ProductControllerTest {
     private ProductService service;
 
     private ProductResponse sample() {
-        return new ProductResponse(1L, "Clavier", new BigDecimal("49.90"), "Switches rouges");
+        return new ProductResponse(1L, "Clavier", new BigDecimal("49.90"), "Switches rouges", 10);
     }
 
     @Test
@@ -78,7 +71,8 @@ class ProductControllerTest {
         mockMvc.perform(post("/products")
                         .param("name", "Clavier")
                         .param("price", "49.90")
-                        .param("description", "Switches rouges"))
+                        .param("description", "Switches rouges")
+                        .param("stock", "10"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/products"));
 
@@ -89,8 +83,8 @@ class ProductControllerTest {
     @DisplayName("POST /products invalide réaffiche le formulaire avec les erreurs")
     void create_invalid_redisplaysForm() throws Exception {
         mockMvc.perform(post("/products")
-                        .param("name", "")          // nom obligatoire
-                        .param("price", "-1"))       // prix doit être positif
+                        .param("name", "")
+                        .param("price", "-1"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("products/form"))
                 .andExpect(model().attributeHasFieldErrors("productForm", "name", "price"));
@@ -107,7 +101,8 @@ class ProductControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("products/form"))
                 .andExpect(model().attribute("productForm",
-                        org.hamcrest.Matchers.hasProperty("name", org.hamcrest.Matchers.equalTo("Clavier"))));
+                        org.hamcrest.Matchers.hasProperty("name",
+                                org.hamcrest.Matchers.equalTo("Clavier"))));
     }
 
     @Test
@@ -118,7 +113,8 @@ class ProductControllerTest {
         mockMvc.perform(post("/products/1")
                         .param("name", "Clavier Pro")
                         .param("price", "59.90")
-                        .param("description", "RGB"))
+                        .param("description", "RGB")
+                        .param("stock", "5"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/products"));
 

@@ -6,17 +6,11 @@ import com.oumar.TP1.dto.ProductRequest;
 import com.oumar.TP1.dto.ProductResponse;
 
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/**
- * Objet de liaison (« form backing bean ») pour les formulaires Thymeleaf.
- *
- * <p>Bonne pratique : on n'utilise pas le record {@link ProductRequest} pour les
- * formulaires car {@code th:field} a besoin d'un bean <b>mutable</b> (getters /
- * setters) pour lier et réafficher les champs.</p>
- */
 public class ProductForm {
 
     private Long id;
@@ -32,22 +26,24 @@ public class ProductForm {
     @Size(max = 500, message = "La description ne peut pas dépasser 500 caractères")
     private String description;
 
+    @Min(value = 0, message = "Le stock ne peut pas être négatif")
+    private Integer stock;
+
     public ProductForm() {
     }
 
-    /** Pré-remplit le formulaire à partir d'un produit existant (édition). */
     public static ProductForm from(ProductResponse product) {
         ProductForm form = new ProductForm();
         form.setId(product.id());
         form.setName(product.name());
         form.setPrice(product.price());
         form.setDescription(product.description());
+        form.setStock(product.stock());
         return form;
     }
 
-    /** Convertit le formulaire vers le DTO attendu par le service. */
     public ProductRequest toRequest() {
-        return new ProductRequest(name, price, description);
+        return new ProductRequest(name, price, description, stock);
     }
 
     public Long getId() { return id; }
@@ -61,4 +57,7 @@ public class ProductForm {
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+
+    public Integer getStock() { return stock; }
+    public void setStock(Integer stock) { this.stock = stock; }
 }
