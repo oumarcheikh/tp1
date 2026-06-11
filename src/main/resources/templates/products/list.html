@@ -9,10 +9,8 @@
         <a class="btn btn-primary" th:href="@{/products/new}">+ Nouveau produit</a>
     </div>
 
-    <!-- Message flash après création / modification / suppression -->
     <div class="alert" th:if="${message}" th:text="${message}"></div>
 
-    <!-- Cas liste vide -->
     <div class="empty" th:if="${#lists.isEmpty(products)}">
         Aucun produit pour le moment.
     </div>
@@ -23,6 +21,7 @@
             <th>#</th>
             <th>Nom</th>
             <th>Prix (€)</th>
+            <th>Stock</th>
             <th>Description</th>
             <th>Actions</th>
         </tr>
@@ -32,11 +31,19 @@
             <td th:text="${product.id}">1</td>
             <td th:text="${product.name}">Nom</td>
             <td th:text="${#numbers.formatDecimal(product.price, 1, 2)}">0.00</td>
+            <td>
+                <!-- Badge coloré selon le niveau de stock -->
+                <span th:if="${product.stock != null}"
+                      th:text="${product.stock}"
+                      th:class="${product.stock == 0}    ? 'badge badge-danger'  :
+                                 (product.stock <= 5    ? 'badge badge-warning' :
+                                                          'badge badge-success')">0</span>
+                <span th:if="${product.stock == null}" class="badge badge-secondary">N/A</span>
+            </td>
             <td th:text="${product.description}">Description</td>
             <td>
                 <div class="actions">
                     <a class="btn btn-secondary" th:href="@{/products/{id}/edit(id=${product.id})}">Modifier</a>
-                    <!-- Suppression en POST (action qui modifie l'état => jamais un simple lien GET) -->
                     <form class="inline" method="post"
                           th:action="@{/products/{id}/delete(id=${product.id})}"
                           onsubmit="return confirm('Supprimer ce produit ?');">
