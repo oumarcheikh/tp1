@@ -51,6 +51,26 @@ class ProductServiceTest {
     }
 
     @Test
+    @DisplayName("search renvoie les produits dont le nom contient le terme")
+    void search_returnsMatchingProducts() {
+        when(repository.findByNameContainingIgnoreCase("clav"))
+                .thenReturn(List.of(sampleEntity()));
+
+        List<ProductResponse> result = service.search("clav");
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).name()).isEqualTo("Clavier");
+    }
+
+    @Test
+    @DisplayName("search renvoie une liste vide si aucun produit ne correspond")
+    void search_returnsEmpty_whenNoMatch() {
+        when(repository.findByNameContainingIgnoreCase("xyz")).thenReturn(List.of());
+
+        assertThat(service.search("xyz")).isEmpty();
+    }
+
+    @Test
     @DisplayName("getAll renvoie tous les produits convertis en DTO")
     void getAll_returnsAll() {
         when(repository.findAll()).thenReturn(List.of(sampleEntity()));

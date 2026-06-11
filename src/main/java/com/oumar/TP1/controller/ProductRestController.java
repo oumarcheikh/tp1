@@ -30,6 +30,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
+import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * API REST CRUD complète sur les produits — testable via Postman ou Swagger UI.
@@ -60,9 +61,14 @@ public class ProductRestController {
     // -------------------------------------------------------------------------
 
     @GetMapping
-    @Operation(summary = "Lister tous les produits")
+    @Operation(summary = "Lister tous les produits, avec filtre optionnel par nom",
+               description = "Sans paramètre : renvoie tous les produits. Avec `?name=clavier` : filtre par nom (insensible à la casse).")
     @ApiResponse(responseCode = "200", description = "Liste renvoyée avec succès")
-    public List<ProductResponse> getAll() {
+    public List<ProductResponse> getAll(
+            @RequestParam(required = false) String name) {
+        if (name != null && !name.isBlank()) {
+            return service.search(name);
+        }
         return service.getAll();
     }
 

@@ -12,17 +12,6 @@ import com.oumar.TP1.mapper.ProductMapper;
 import com.oumar.TP1.model.Product;
 import com.oumar.TP1.repository.ProductRepository;
 
-/**
- * Logique métier autour des produits.
- *
- * <p>Bonnes pratiques illustrées :</p>
- * <ul>
- *   <li>injection par constructeur (dépendances {@code final}, testable),</li>
- *   <li>le service expose des DTOs et ne laisse jamais fuiter l'entité JPA,</li>
- *   <li>gestion transactionnelle explicite ({@code @Transactional}),</li>
- *   <li>lève une exception métier quand une ressource est absente.</li>
- * </ul>
- */
 @Service
 @Transactional(readOnly = true)
 public class ProductService {
@@ -37,27 +26,28 @@ public class ProductService {
         this.mapper = mapper;
     }
 
-    /** Renvoie tous les produits. */
     public List<ProductResponse> getAll() {
         return repository.findAll().stream()
                 .map(mapper::toResponse)
                 .toList();
     }
 
-    /** Renvoie un produit par son id, ou lève {@link ResourceNotFoundException}. */
-    public ProductResponse getById(Long id) {
-        Product product = findOrThrow(id);
-        return mapper.toResponse(product);
+    /** Recherche les produits dont le nom contient {@code name} (insensible à la casse). */
+    public List<ProductResponse> search(String name) {
+        return repository.findByNameContainingIgnoreCase(name).stream()
+                .map(mapper::toResponse)
+                .toList();
     }
 
-    /** Crée un nouveau produit et renvoie sa représentation persistée. */
+    public ProductResponse getById(Long id) {
+        return mapper.toResponse(findOrThrow(id));
+    }
+
     @Transactional
     public ProductResponse create(ProductRequest request) {
-        Product saved = repository.save(mapper.toEntity(request));
-        return mapper.toResponse(saved);
+        return mapper.toResponse(repository.save(mapper.toEntity(request)));
     }
 
-    /** Met à jour un produit existant, ou lève {@link ResourceNotFoundException}. */
     @Transactional
     public ProductResponse update(Long id, ProductRequest request) {
         Product product = findOrThrow(id);
@@ -65,11 +55,9 @@ public class ProductService {
         return mapper.toResponse(repository.save(product));
     }
 
-    /** Supprime un produit existant, ou lève {@link ResourceNotFoundException}. */
     @Transactional
     public void delete(Long id) {
-        Product product = findOrThrow(id);
-        repository.delete(product);
+        repository.delete(findOrThrow(id));
     }
 
     private Product findOrThrow(Long id) {

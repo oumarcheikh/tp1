@@ -33,12 +33,13 @@
             <td th:text="${#numbers.formatDecimal(product.price, 1, 2)}">0.00</td>
             <td>
                 <!-- Badge coloré selon le niveau de stock -->
-                <span th:if="${product.stock != null}"
-                      th:text="${product.stock}"
-                      th:class="${product.stock == 0}    ? 'badge badge-danger'  :
-                                 (product.stock <= 5    ? 'badge badge-warning' :
-                                                          'badge badge-success')">0</span>
-                <span th:if="${product.stock == null}" class="badge badge-secondary">N/A</span>
+                <span th:if="${product.stock == null}"  class="badge badge-secondary">N/A</span>
+                <span th:if="${product.stock != null and product.stock == 0}"
+                      th:text="${product.stock}" class="badge badge-danger"></span>
+                <span th:if="${product.stock != null and product.stock > 0 and product.stock <= 5}"
+                      th:text="${product.stock}" class="badge badge-warning"></span>
+                <span th:if="${product.stock != null and product.stock > 5}"
+                      th:text="${product.stock}" class="badge badge-success"></span>
             </td>
             <td th:text="${product.description}">Description</td>
             <td>
