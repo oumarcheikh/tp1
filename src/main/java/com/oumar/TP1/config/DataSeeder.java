@@ -12,10 +12,7 @@ import com.oumar.TP1.model.Product;
 import com.oumar.TP1.repository.ProductRepository;
 
 /**
- * Insère quelques produits de démonstration au démarrage.
- *
- * <p>Bonne pratique : limité au profil {@code dev} (annotation {@link Profile})
- * pour ne jamais polluer la base de production.</p>
+ * Insère quelques produits de démonstration au démarrage (profil dev uniquement).
  */
 @Component
 @Profile("dev")
@@ -35,9 +32,9 @@ public class DataSeeder implements CommandLineRunner {
             return;
         }
         repository.saveAll(List.of(
-                new Product(null, "Clavier mécanique", new BigDecimal("49.90"), "Switches rouges, rétroéclairé"),
-                new Product(null, "Souris ergonomique", new BigDecimal("29.50"), "6 boutons, capteur 16000 DPI"),
-                new Product(null, "Écran 27\"", new BigDecimal("199.00"), "QHD 165 Hz")
+                new Product(null, "Clavier mécanique", new BigDecimal("49.90"), "Switches rouges, rétroéclairé", 15),
+                new Product(null, "Souris ergonomique", new BigDecimal("29.50"), "6 boutons, capteur 16000 DPI", 4),
+                new Product(null, "Écran 27\"",          new BigDecimal("199.00"), "QHD 165 Hz", 0)
         ));
         log.info("Données de démonstration insérées : " + repository.count() + " produits");
     }
